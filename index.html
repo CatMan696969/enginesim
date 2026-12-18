@@ -12,7 +12,7 @@
 .right{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:thin}.stage:fullscreen{height:100vh;width:100vw;border-radius:0;background:#061426}.stage:fullscreen #engineCanvas{width:100%;height:100%}.stage:fullscreen .stage-controls{bottom:22px}.stage:fullscreen .stage-info{top:22px}.vehicle-config{margin:0 0 12px;padding:12px;background:#07172a;border:1px solid #254767;border-radius:9px}@media(max-width:820px){.right{position:static;max-height:none;overflow:visible}}
 
 :root{--bg:#050d19;--panel:#0b1728;--panel2:#10213a;--line:#203b5a;--text:#e8f3ff;--muted:#88a5c2;--orange:#5eb8f2;--orange2:#8bd2ff;--green:#55d6b0;--red:#ff7386;--blue:#58baff;--shadow:0 18px 48px #0009}
-html{background:#050d19;color:#e8f3ff}body{background:radial-gradient(ellipse at 70% -20%,#17365a 0,transparent 45%),linear-gradient(140deg,#061222,#040a14 60%,#071629)}
+html{background:#050d19;color:#e8f3ff;scroll-behavior:smooth;scroll-padding-top:92px}body{background:radial-gradient(ellipse at 70% -20%,#17365a 0,transparent 45%),linear-gradient(140deg,#061222,#040a14 60%,#071629)}.top{position:sticky;top:0;z-index:40;background:#061426ed;backdrop-filter:blur(16px);box-shadow:0 10px 28px #0005}.tabpage{scroll-margin-top:96px}.drive-quick{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.flight-hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}.flight-hud[hidden]{display:none!important}@media(max-width:560px){.flight-hud{grid-template-columns:1fr 1fr}}
 .card{background:linear-gradient(180deg,#0c1b2e,#081424);border-color:#1e3a59}.top{border-color:#183451}.brandmark{color:#071321;background:linear-gradient(145deg,#a4e0ff,#268ed4);box-shadow:0 4px 24px #3cabea55}.nav button.active,.nav button:hover{background:#163253;color:#eaf7ff}.btn{background:#10243c;border-color:#2b5279;color:#e2f2ff}.btn:hover{border-color:#69b8ed;background:#16304e}.btn.primary{background:linear-gradient(135deg,#89d4ff,#258ed2);color:#041323}.btn.danger{background:#281526;border-color:#684057;color:#ffb0c1}
 .heading .eyebrow,.section-label span{color:#81cfff}.tag{background:#0b1b30;border-color:#234365;color:#aac6df}.tag b{color:#e5f6ff}.stage{background:radial-gradient(ellipse at 52% 54%,#173b5a 0,#0a1d32 48%,#061323 82%)}.stage:after{background:linear-gradient(90deg,#04101d9c,transparent 16%,transparent 84%,#04101d9c),linear-gradient(0deg,#04101dba,transparent 25%,transparent 78%,#04101d66)}
 .stage-controls button{background:#06172adf;border-color:#315a7d;color:#d9edff}.stage-controls button.active,.stage-controls button:hover{color:#a2e0ff;border-color:#58b8f1;background:#0d2944}.stage-state{background:#06172bdc;border-color:#335776;color:#bfe6ff}.stat{border-color:#1f3954}.stats{background:#08172a;border-color:#1d3854}.stat label,.mini label,.readout label,.pedal label{color:#88a8c7}.stat em,.mini small{color:#7393b3}
@@ -80,7 +80,7 @@ canvas.plot{width:100%;height:280px;touch-action:none;background:#061322;border:
 <div class="switches"><button class="sw" data-sw="ign">IGNITION</button><button class="sw" data-sw="fuelOn">FUEL COCK</button><button class="sw" id="starterSw">STARTER (HOLD)</button><button class="sw" data-sw="choke">CHOKE</button><button class="sw" data-sw="glow">GLOW PLUGS</button><button class="sw" data-sw="igniter">IGNITERS</button></div>
 <div class="range-grid"><div class="control"><label for="throttle">Throttle <output id="throttleVal"></output></label><input id="throttle" type="range" min="0" max="100" step="1"><small>Hold W or ↑ to blip it.</small></div><div class="control"><label for="load">Dyno load <output id="loadVal"></output></label><input id="load" type="range" min="0" max="100" step="1"><small>Brake torque on the crankshaft.</small></div><div class="control"><label for="amb">Ambient temperature <output id="ambVal"></output></label><input id="amb" type="range" min="-30" max="48" step="1"><small>Cold gels diesel. Heat boils carburetted fuel.</small></div><div class="control"><label for="vol">Volume <output id="volVal"></output></label><input id="vol" type="range" min="0" max="100" step="1"><small>Turn sound on with the button at the top.</small></div>
 <div class="control"><label for="tscale">Time scale <output id="tscaleVal"></output></label><input id="tscale" type="range" min="0" max="100" step="1" value="100"><small>Slows the animation only, from 1x down to 0.001x. Gauges stay live.</small></div>
-<div class="control" id="fuelCtl"><label for="liveFuel">Fuel in the tank</label><select id="liveFuel" class="search"><option value="gasoline">Gasoline 93</option><option value="premium">Premium 98</option><option value="e85">E85</option><option value="methanol">Methanol</option><option value="lpg">LPG / propane</option><option value="avgas">Avgas</option><option value="diesel">Diesel</option><option value="hydrogen">Hydrogen (gas)</option></select><small id="fuelInfo"></small></div></div>
+<div class="control" id="fuelCtl"><label for="liveFuel">Fuel in the tank</label><select id="liveFuel" class="search"><option value="gasoline">Gasoline 93</option><option value="premium">Premium 98</option><option value="e85">E85</option><option value="methanol">Methanol</option><option value="lpg">LPG / propane</option><option value="avgas">Avgas</option><option value="diesel">Diesel</option><option value="hydrogen">Hydrogen (gas)</option><option value="bioethanol">Bioethanol (E100)</option><option value="biodiesel">Biodiesel (B100)</option></select><small id="fuelInfo"></small></div></div>
 <p class="muted">Space holds full throttle. Drag the model to orbit it, scroll or pinch to zoom.</p>
 </section>
 
@@ -89,7 +89,7 @@ canvas.plot{width:100%;height:280px;touch-action:none;background:#061322;border:
 <div class="field"><label for="name">Engine name</label><input id="name" maxlength="44"></div>
 <div class="field"><label for="layout">Family / layout</label><select id="layout"><option value="v">V</option><option value="inline">Inline</option><option value="boxer">Boxer / flat</option><option value="w">W</option><option value="u">U (twin crank)</option><option value="h">H</option><option value="x">X</option><option value="axial">Axial</option><option value="radial">Radial</option><option value="rotary">Wankel rotary</option><option value="jet">Turbojet</option></select></div>
 <div class="field"><label for="cylinders">Cylinders / rotors</label><input id="cylinders" type="number" min="1" max="24"></div>
-<div class="field"><label for="fuel">Fuel</label><select id="fuel"><option value="gasoline">Gasoline 93</option><option value="premium">Premium 98</option><option value="e85">E85</option><option value="methanol">Methanol</option><option value="lpg">LPG / propane</option><option value="diesel">Diesel</option><option value="avgas">Avgas</option><option value="kerosene">Kerosene</option><option value="hydrogen">Hydrogen</option></select></div>
+<div class="field"><label for="fuel">Fuel</label><select id="fuel"><option value="gasoline">Gasoline 93</option><option value="premium">Premium 98</option><option value="e85">E85</option><option value="methanol">Methanol</option><option value="lpg">LPG / propane</option><option value="diesel">Diesel</option><option value="avgas">Avgas</option><option value="kerosene">Kerosene</option><option value="hydrogen">Hydrogen</option><option value="bioethanol">Bioethanol (E100)</option><option value="biodiesel">Biodiesel (B100)</option></select></div>
 <div class="field"><label for="aspiration">Induction</label><select id="aspiration"><option value="na">Naturally aspirated</option><option value="turbo">Turbocharged</option><option value="super">Supercharged</option></select></div>
 <div class="field"><label for="twoStroke">Cycle</label><select id="twoStroke"><option value="0">Four-stroke</option><option value="1">Two-stroke</option></select></div>
 <div class="field"><label for="firingOrder">Firing order</label><input id="firingOrder" placeholder="automatic"></div>
@@ -116,7 +116,7 @@ canvas.plot{width:100%;height:280px;touch-action:none;background:#061322;border:
 <div class="section-label"><b>Cylinder 1 pressure</b><span>LIVE · LAST CYCLE</span></div><canvas class="plot" id="pvCanvas"></canvas><canvas class="plot" id="ptCanvas" style="height:180px"></canvas><div class="inline-actions"><button class="btn small" id="pvLog">LOG SCALE: OFF</button><span class="muted" id="pvRead"></span></div></section>
 
 <section class="tabpage" id="page-drive">
-<div class="section-label"><b>Proving ground</b><span>W/S THROTTLE & BRAKE · A/D STEER · 0–9 SHIFT</span></div><div class="field-grid vehicle-config"><div class="field"><label for="vehicleType">Vehicle</label><select id="vehicleType"><option value="sports">Sports car · 1,450 kg</option><option value="muscle">Muscle car · 1,850 kg</option><option value="truck">Pickup · 2,650 kg</option><option value="semi">Semi truck · 8,500 kg</option><option value="race">Race car · 980 kg</option><option value="bike">Motorcycle · 280 kg</option><option value="h2car">H₂ prototype · 1,550 kg</option></select></div><div class="field"><label for="gearCount">Gears</label><select id="gearCount"><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="18">18</option></select></div></div>
+<div class="section-label"><b>Drive & flight test</b><span>W/S THROTTLE & BRAKE · A/D STEER · ARROWS PITCH IN FLIGHT</span></div><div class="drive-quick"><button class="btn primary" id="driveStart">▶ Start engine</button><button class="btn danger" id="driveStop">■ Stop engine</button><span class="muted">Start and stop without leaving the test.</span></div><div class="flight-hud" id="flightHud" hidden><div class="mini"><label>Airspeed</label><strong id="flightSpeed">0 km/h</strong><small>Simulated airspeed</small></div><div class="mini"><label>Altitude</label><strong id="flightAltitude">0 m</strong><small>Above runway</small></div><div class="mini"><label>Flight state</label><strong id="flightState">ON RUNWAY</strong><small>Lift and climb model</small></div></div><div class="field-grid vehicle-config"><div class="field"><label for="vehicleType">Vehicle</label><select id="vehicleType"><option value="sports">Sports car · 1,450 kg</option><option value="muscle">Muscle car · 1,850 kg</option><option value="truck">Pickup · 2,650 kg</option><option value="semi">Semi truck · 8,500 kg</option><option value="race">Race car · 980 kg</option><option value="bike">Motorcycle · 280 kg</option><option value="h2car">H₂ prototype · 1,550 kg</option><option value="plane">Propeller aircraft · 1,200 kg</option><option value="jet">Jet aircraft · 12,000 kg</option></select></div><div class="field"><label for="gearCount">Gears</label><select id="gearCount"><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="18">18</option></select></div></div>
 <div class="vehicle-config" style="background:#071d2c;border-color:#28618a">
  <div class="section-label"><b>Hydrogen prototype mode</b><span>USE THE HYDROGEN LAB ENGINE + STORAGE MODEL</span></div>
  <p class="muted" style="margin:0 0 10px">Load a small spark-ignition hydrogen engine, connect the simulated storage tank, and drive the prototype. The car's acceleration comes from the same live engine model used by the workshop.</p>
@@ -177,7 +177,7 @@ function createCore(fs){
 'use strict';
 const PI=Math.PI,TAU=PI*2,D=PI/180,PA=101325,R=287;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const FUEL={gasoline:{lhv:43.4e6,afr:14.7,oct:93,rho:.74},premium:{lhv:43.4e6,afr:14.7,oct:98,rho:.75},e85:{lhv:29.2e6,afr:9.8,oct:108,rho:.78},diesel:{lhv:42.8e6,afr:14.5,oct:40,rho:.83},lpg:{lhv:46e6,afr:15.6,oct:108,rho:.54},avgas:{lhv:43.7e6,afr:14.9,oct:112,rho:.71},methanol:{lhv:19.9e6,afr:6.5,oct:115,rho:.79},kerosene:{lhv:43e6,afr:15,oct:0,rho:.8},hydrogen:{lhv:120e6,afr:34.3,oct:130,rho:.09,gas:true}};
+const FUEL={gasoline:{lhv:43.4e6,afr:14.7,oct:93,rho:.74},premium:{lhv:43.4e6,afr:14.7,oct:98,rho:.75},e85:{lhv:29.2e6,afr:9.8,oct:108,rho:.78},bioethanol:{lhv:26.8e6,afr:9.0,oct:108,rho:.79},diesel:{lhv:42.8e6,afr:14.5,oct:40,rho:.83},biodiesel:{lhv:37.2e6,afr:12.5,oct:52,rho:.88},lpg:{lhv:46e6,afr:15.6,oct:108,rho:.54},avgas:{lhv:43.7e6,afr:14.9,oct:112,rho:.71},methanol:{lhv:19.9e6,afr:6.5,oct:115,rho:.79},kerosene:{lhv:43e6,afr:15,oct:0,rho:.8},hydrogen:{lhv:120e6,afr:34.3,oct:130,rho:.09,gas:true}};
 let c=null,cyl=[],ev=[],seed=1234567;
 const rnd=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296};
 const ctl={thr:0,load:0,ign:false,start:false,choke:false,glow:false,fuelOn:true,igniter:false,amb:22,advTrim:0,afr:0,auto:false,hold:0,sound:true,vol:.8,drive:null,faults:{}};
@@ -195,7 +195,7 @@ function configure(s){
  const jet=s.layout==='jet',rot=s.layout==='rotary',two=!!s.twoStroke&&!rot;
  const n=jet?0:s.phases.length,bore=s.bore/1000,stroke=s.stroke/1000,A=PI*bore*bore/4,r=stroke/2,l=Math.max(s.rod/1000,r*2.2);
  const Vd=jet?0:rot?s.chamber*1e-6:A*stroke,Vc=Vd/(s.compression-1),VdT=Vd*n;
- const cycle=two?TAU:2*TAU,fuel=FUEL[s.fuel]||FUEL.gasoline,diesel=s.fuel==='diesel';
+ const cycle=two?TAU:2*TAU,fuel=FUEL[s.fuel]||FUEL.gasoline,diesel=s.fuel==='diesel'||s.fuel==='biodiesel';
  c={s,jet,rot,two,n,A,r,l,Vd,Vc,VdT,cycle,fuel,diesel,
   idle:s.idle||(diesel?700:850),red:s.redline,
   I:(s.flywheel||.2)+VdT*1000*.014+n*.002};
@@ -1154,8 +1154,8 @@ function syncInputs(){
  document.querySelectorAll('[data-for]').forEach(e=>e.hidden=(e.dataset.for==='jet')!==(spec.layout==='jet'));
  labels();paintSwitches();
 }
-const FUELINFO={gasoline:'93 octane · 43 MJ/kg',premium:'98 octane · 43 MJ/kg, resists knock',e85:'108 octane · 29 MJ/kg, runs rich, cools the charge',methanol:'115 octane · 20 MJ/kg, needs about twice the fuel',lpg:'108 octane · 46 MJ/kg, clean burning',avgas:'112 octane · 44 MJ/kg',diesel:'Compression ignition only: needs about 16:1 or more',kerosene:'Jet fuel',hydrogen:'120 MJ/kg, burns very lean, knock resistant (130 octane). Fuel-air charge displaces ~20% of the intake air, so peak power drops.'};
-function liveFuel(f){const was=spec.fuel==='diesel',now=f==='diesel';spec.fuel=f;spec.spark=was!==now?null:spec.spark;spec=fullSpec(spec);
+const FUELINFO={bioethanol:'Renewable ethanol · about 26.8 MJ/kg · spark ignition · high knock resistance; real blends require compatible fuel-system materials',biodiesel:'Renewable fatty-acid methyl esters · about 37 MJ/kg · compression ignition · lower energy per kilogram than petroleum diesel; cold-flow properties vary',gasoline:'93 octane · 43 MJ/kg',premium:'98 octane · 43 MJ/kg, resists knock',e85:'108 octane · 29 MJ/kg, runs rich, cools the charge',methanol:'115 octane · 20 MJ/kg, needs about twice the fuel',lpg:'108 octane · 46 MJ/kg, clean burning',avgas:'112 octane · 44 MJ/kg',diesel:'Compression ignition only: needs about 16:1 or more',kerosene:'Jet fuel',hydrogen:'120 MJ/kg, burns very lean, knock resistant (130 octane). Fuel-air charge displaces ~20% of the intake air, so peak power drops.'};
+function liveFuel(f){const was=spec.fuel==='diesel'||spec.fuel==='biodiesel',now=f==='diesel'||f==='biodiesel';spec.fuel=f;spec.spark=was!==now?null:spec.spark;spec=fullSpec(spec);
  $('fuel').value=f;applySpec(false);
  if(now&&spec.compression<15)log('Diesel in a spark-ignition engine: the compression is too low to light it. Expect it to stall.','warn');
  else if(was&&!now&&spec.compression>13)log('Petrol in a high-compression diesel: expect violent knock.','warn');
@@ -1252,8 +1252,8 @@ function drawGauges(){const g=plot('gauges');if(!g)return;const {x,w,h}=g,k=h/15
  x.restore()}
 
 /* ---------- drive ---------- */
-const VEH={sports:{mass:1450,final:3.55,tire:.33,cda:.68,top:3.2,low:.72},muscle:{mass:1850,final:3.23,tire:.35,cda:.82,top:2.9,low:.7},truck:{mass:2650,final:3.73,tire:.39,cda:1.1,top:3.8,low:.69},semi:{mass:8500,final:3.9,tire:.53,cda:4.5,top:12,low:.75},race:{mass:980,final:4.1,tire:.32,cda:.55,top:3.1,low:.9},bike:{mass:280,final:5.2,tire:.3,cda:.35,top:2.8,low:1.1},h2car:{mass:1550,final:3.65,tire:.34,cda:.62,top:3.25,low:.72}};
-let dd=0;const drive={gear:0,auto:true,brake:0,thr:0,x:0,steer:0,shiftAt:0,peak:400};
+const VEH={plane:{mass:1200,final:1,tire:.62,cda:.035,top:1,low:1,wing:16,clmax:1.45},jet:{mass:12000,final:1,tire:.72,cda:.055,top:1,low:1,wing:32,clmax:1.35},sports:{mass:1450,final:3.55,tire:.33,cda:.68,top:3.2,low:.72},muscle:{mass:1850,final:3.23,tire:.35,cda:.82,top:2.9,low:.7},truck:{mass:2650,final:3.73,tire:.39,cda:1.1,top:3.8,low:.69},semi:{mass:8500,final:3.9,tire:.53,cda:4.5,top:12,low:.75},race:{mass:980,final:4.1,tire:.32,cda:.55,top:3.1,low:.9},bike:{mass:280,final:5.2,tire:.3,cda:.35,top:2.8,low:1.1},h2car:{mass:1550,final:3.65,tire:.34,cda:.62,top:3.25,low:.72}};
+let dd=0;const flight={speed:0,altitude:0,pitch:0,bank:0,vertical:0};const isAircraft=()=>['plane','jet'].includes($('vehicleType').value);const drive={gear:0,auto:true,brake:0,thr:0,x:0,steer:0,shiftAt:0,peak:400};
 function updateH2CarReadout(){
  const mass=Math.max(0,PL.m-1e5*(PL.Vt/1000)/(R_H2*293));
  const rate=spec.fuel==='hydrogen'&&PL.link&&running()?st.fuelRate*1000:0;
@@ -1269,8 +1269,12 @@ function configureH2Car(){
  if(!running())startEngine();toast('Hydrogen prototype configured. Use W / ↑ to accelerate.');
 }
 function driveSetup(){
- if(spec.layout==='jet'){drive.gear=0;set({drive:null});$('driveStatus').textContent='JETS CANNOT DRIVE WHEELS';return}
- const n=Number($('gearCount').value),v=VEH[$('vehicleType').value];drive.ratios=Array.from({length:n},(_,i)=>v.top*Math.pow(v.low/v.top,i/(n-1)));
+ const vehicle=$('vehicleType').value;
+ if(vehicle==='jet'&&spec.layout!=='jet'){loadEngine({name:'Turbofan Flight Demonstrator',layout:'jet',fuel:'kerosene',thrust:62000,sfc:2.7e-5,opr:18,fadec:true,redline:16500});return}
+ if(vehicle==='plane'&&spec.layout==='jet'){loadEngine({name:'Continental-Style Flat-Four Demonstrator',layout:'boxer',cylinders:4,fuel:'avgas',aspiration:'na',bore:105,stroke:100,compression:8.5,redline:2800,bank:180,rod:165,flywheel:.65,ve:.88,cam:25});return}
+ if(isAircraft()){drive.gear=1;drive.ratios=[1];drive.final=1;drive.brake=0;set({drive:null});$('gearRow').textContent='FLIGHT CONTROLS';$('flightHud').hidden=false;paintGear();return}$('flightHud').hidden=true;
+ if(spec.layout==='jet'){drive.gear=0;set({drive:null});$('driveStatus').textContent='SELECT JET AIRCRAFT';return}
+ const n=Number($('gearCount').value),v=VEH[vehicle];drive.ratios=Array.from({length:n},(_,i)=>v.top*Math.pow(v.low/v.top,i/(n-1)));
  /* gear the vehicle to the engine so slow diesels and screaming V10s both work */
  drive.final=v.final*spec.redline/7000;const d=makeDyno(spec,ctl.amb);let peak=0,r,i=0;while((r=d.next())){peak=Math.max(peak,r.torque);if(++i>14)break}drive.peak=peak||400;
  const h=$('gearRow');h.textContent='';['N',...drive.ratios.map((_,i)=>String(i+1))].forEach((t,i)=>{const b=document.createElement('button');b.className='gear';b.textContent=t;b.onclick=()=>shift(i);h.appendChild(b)});drive.gear=Math.min(drive.gear,n);sendDrive();paintGear();
@@ -1279,8 +1283,9 @@ function sendDrive(){const v=VEH[$('vehicleType').value];const cut=performance.n
 function shift(g){g=clamp(g,0,drive.ratios.length);if(g===drive.gear)return;drive.gear=g;drive.shiftAt=performance.now()+130;sendDrive();setTimeout(sendDrive,140);paintGear()}
 function paintGear(){[...$('gearRow').children].forEach((b,i)=>b.classList.toggle('active',i===drive.gear));$('driveStatus').textContent=$('vehicleType').value.toUpperCase()+' · '+(drive.gear?'GEAR '+drive.gear+' / '+drive.ratios.length:'NEUTRAL')}
 function driveTick(dt){
- const up=held.w||held.arrowup,down=held.s||held.arrowdown,thr=up?100:Number($('driveThrottle').value),br=down?100:Number($('brake').value);
+ const aircraft=isAircraft(),up=held.w,down=held.s,thr=up?100:Number($('driveThrottle').value),br=down?100:Number($('brake').value);
  drive.thr=thr/100;$('driveThrottleVal').textContent=thr+'%';$('brakeVal').textContent=br+'%';
+ if(aircraft){drive.brake=br/100;const v=VEH[$('vehicleType').value],rho=1.225*Math.exp(-Math.max(0,flight.altitude)/8500),q=.5*rho*flight.speed*flight.speed,lift=q*v.wing*v.clmax*clamp(.35+flight.pitch*.55,0,1.55),weight=v.mass*9.81,thrust=spec.layout==='jet'?Math.max(0,st.thrust):Math.max(0,st.power)*745.7*.72/Math.max(flight.speed,18),drag=q*v.cda*13+flight.speed*5.5;flight.speed=Math.max(0,flight.speed+(thrust-drag-drive.brake*9000)/v.mass*dt);const steer=(held.a||held.arrowleft?-1:0)+(held.d||held.arrowright?1:0);flight.bank=clamp(flight.bank+steer*dt*1.35,-.85,.85);flight.pitch=clamp(flight.pitch+((held.arrowup?1:0)-(held.arrowdown?1:0))*dt*.65,-.22,.34);flight.vertical=clamp(flight.vertical+(lift-weight)/v.mass*dt,-18,24);flight.altitude=Math.max(0,flight.altitude+flight.vertical*dt);if(flight.altitude===0&&flight.vertical<0)flight.vertical=0;$('flightSpeed').textContent=fmt(flight.speed*3.6)+' km/h';$('flightAltitude').textContent=fmt(flight.altitude)+' m';$('flightState').textContent=flight.altitude>2?(flight.vertical>1?'CLIMBING':flight.vertical< -1?'DESCENDING':'AIRBORNE'):(flight.speed>45?'ROTATION / LIFT':'ON RUNWAY');$('speedRead').textContent=fmt(flight.speed*3.6)+' km/h';$('driveRpm').textContent=fmt(st.rpm);$('driveStatus').textContent=$('vehicleType').value.toUpperCase()+' · '+(spec.layout==='jet'?'JET THRUST':'PROPELLER POWER');return}
  if(br/100!==drive.brake&&ctl.drive){drive.brake=br/100;sendDrive()}
  const steer=(held.a||held.arrowleft?-1:0)+(held.d||held.arrowright?1:0);drive.x=clamp(drive.x+steer*dt*3*Math.min(1,st.speed/30),-3,3);
  if(drive.auto&&!drive.gear&&drive.thr>.05&&drive.ratios)shift(1);
@@ -1304,7 +1309,8 @@ function driveScene(){if(!driveR.gl)return;const b=dBatch;b.reset();const k=$('v
  const br=drive.brake>0?1.6:.3,hl=1.4;
  const lamps=(y,z,w,front)=>{for(const s of [-1,1]){if(front)B([x+s*w,y,z],[.42,.09,.05],MAT.white,hl);else B([x+s*w,y,z],[.42,.09,.05],MAT.red,br)}};
  let cam,tgt,shR=15;
- if(k==='sports'){const W=1.9;
+ if(k==='plane'||k==='jet'){const y=1+flight.altitude*.20;E([x,y,-.2],k==='jet'?.48:.34,k==='jet'?4.7:3.6,k==='jet'?.48:.34,MAT.paint);E([x,y,-3.7],.32,.9,.32,MAT.paint);B([x,y+.12,.35],[k==='jet'?1.15:.78,.48,1.35],MAT.glass);T([x,y,0],[k==='jet'?10.8:9.2,.18,1.55],-.10,MAT.paint);T([x,y+.05,3.35],[k==='jet'?3.6:3.0,.13,.72],-.04,MAT.paint);B([x,y+.85,3.3],[.18,1.7,.22],MAT.paint);if(k==='jet'){for(const side of [-1,1]){b.along('cyl',[x+side*2.05,y-.12,.25],[0,0,1],.42,2.5,MAT.chrome);b.along('cyl',[x+side*2.05,y-.12,-1.04],[0,0,1],.34,.08,MAT.black)}}else{b.along('cyl',[x,y,-4.65],[0,0,1],.11,.22,MAT.chrome);for(let a=0;a<4;a++){const q=a*Math.PI/2;B([x+Math.cos(q)*.72,y+Math.sin(q)*.72,-4.78],[.12,.08,1.35],MAT.chrome)}}for(const side of [-1,1]){b.along('cyl',[x+side*.7,.35,1.2],[1,0,0],.20,.12,MAT.rubber);b.along('cyl',[x+side*2.3,.32,-.3],[1,0,0],.16,.1,MAT.rubber)}cam=[x+4.5+flight.bank*2,y+3.5,10.5];tgt=[x,y,0];shR=22;}
+ else if(k==='sports'){const W=1.9;
   B([x,.4,0],[W,.3,4.4],MAT.paint);B([x,.3,-2.12],[W*.96,.08,.32],MAT.black);B([x,.3,2.15],[W*.96,.1,.34],MAT.black);
   T([x,.66,-1.3],[W*.92,.06,1.9],-.1,MAT.paint);T([x,.7,1.55],[W*.92,.06,1.3],.08,MAT.paint);
   E([x,.58,-1.9],W*.5,.14,.5,MAT.paint);E([x,.6,2.0],W*.5,.16,.45,MAT.paint);
@@ -1442,7 +1448,7 @@ function frame(now){
  const inDrive=tab==='drive',key=(held[' ']||(!inDrive&&(held.w||held.arrowup)))?1:0;let thr=Math.max(key,inDrive?drive.thr||0:sliderThr);
  if(Math.abs(thr-ctl.thr)>.004){ctl.thr=thr;send({ctl:{thr}})}
  if(!useWorklet){simDebt=Math.min(1200,simDebt+dt*12000);const n=Math.floor(simDebt);simDebt-=n;local.step(n);onState(local.state(tab==='pv'))}
- plantStep(dt);autoStart(dt);if(inDrive){driveTick(dt);dd+=st.speed/3.6*dt}
+ plantStep(dt);autoStart(dt);if(inDrive){driveTick(dt);dd+=(isAircraft()?flight.speed:st.speed/3.6)*dt}
  /* visual crank speed: true speed aliases against the frame rate, so it is slowed on screen */
  const w=st.rpm*Math.PI/30,cap=view.motion==='slow'?7:view.motion==='crawl'?1.6:1e9,vw=Math.min(w,cap)*tscale;
  visAngle=(visAngle+vw*dt)%(Math.PI*40);turboA+=dt*(st.boost*14+(st.rpm>0?2:0));
@@ -1465,7 +1471,7 @@ function frame(now){
  if(now-hud<66)return;hud=now;const jet=spec.layout==='jet';
  $('rpmOut').textContent=fmt(st.rpm);$('torqueOut').textContent=jet?fmt(st.thrust/1000,spec.thrust<1000?2:1):fmt(Math.abs(st.torque)<3?0:st.torque);$('powerOut').textContent=jet?fmt(st.N*100):fmt(Math.abs(st.power)<1?0:st.power);
  $('boostOut').textContent=fmt(st.map,2);$('tempOut').textContent=fmt(jet?st.egt:st.temp)+'°';$('egtOut').textContent=jet?'°C':'EGT '+fmt(st.egt)+' °C';
- const rho={hydrogen:1,diesel:.83,e85:.78,methanol:.79,lpg:.54,avgas:.71,kerosene:.8}[spec.fuel]||.74;$('fuelOut').textContent=fmt(st.fuelRate*3600/rho,1);$('dispOut').textContent=spec.fuel==='hydrogen'?'kg/h':'L/h';
+ const rho={hydrogen:.09,diesel:.83,biodiesel:.88,bioethanol:.79,e85:.78,methanol:.79,lpg:.54,avgas:.71,kerosene:.8}[spec.fuel]||.74;$('fuelOut').textContent=fmt(st.fuelRate*3600/rho,1);$('dispOut').textContent=spec.fuel==='hydrogen'?'kg/h':'L/h';
  $('advRead').textContent=jet?'—':fmt(st.adv)+'°';
  const on=running(),pill=$('statePill');pill.textContent=ctl.start?'● CRANKING':on?(st.limiter?'● ON THE LIMITER':'● ENGINE RUNNING'):'● ENGINE STOPPED';pill.style.color=ctl.start?'#ffd08a':on?'#80dfa9':'#b5c3ce';
  if(tab==='h2')h2Hud();drawGauges();if(tab==='pv')drawPV();if(tab==='tune')drawSpark();
@@ -1503,12 +1509,12 @@ $('runDyno').onclick=runDyno;$('saveDyno').onclick=()=>{if(!dynoData.length)retu
 {const c=$('sparkCanvas');c.onpointerdown=c.onpointermove=sparkDrag;c.onpointerup=c.onpointercancel=()=>c._i=undefined}
 $('sparkReset').onclick=()=>{spec.spark=defaultSpark(spec);send({cfg:coreSpec(spec)});dynoStale=true;drawSpark()};
 $('pvLog').onclick=()=>{pvLog=!pvLog;$('pvLog').textContent='LOG SCALE: '+(pvLog?'ON':'OFF');drawPV()};
-$('vehicleType').onchange=$('gearCount').onchange=()=>{drive.gear=0;driveSetup()};
+$('vehicleType').onchange=$('gearCount').onchange=()=>{drive.gear=0;driveSetup()};$('driveStart').onclick=()=>startEngine();$('driveStop').onclick=()=>stopEngine();$('driveStart').onclick=()=>startEngine();$('driveStop').onclick=()=>stopEngine();
 $('h2CarEnable').onclick=configureH2Car;
 $('h2CarFill').onclick=()=>{PL.m=Math.max(PL.m,.6*PL.Pmax*1e5*(PL.Vt/1000)/(R_H2*293));updateH2CarReadout();toast('Simulated tank refilled to 60%.')};
 $('h2CarDisable').onclick=()=>{PL.link=false;h2Paint();toast('Hydrogen tank disconnected; current engine configuration retained.')};
 $('autoGear').onclick=()=>{drive.auto=!drive.auto;$('autoGear').textContent='AUTO: '+(drive.auto?'ON':'OFF')};
-$('resetDrive').onclick=()=>{dd=0;drive.gear=0;drive.x=0;$('driveThrottle').value=0;$('brake').value=0;send({call:'clearLoad'});sendDrive();paintGear()};
+$('resetDrive').onclick=()=>{dd=0;drive.gear=0;drive.x=0;flight.speed=0;flight.altitude=0;flight.pitch=0;flight.bank=0;flight.vertical=0;$('driveThrottle').value=0;$('brake').value=0;send({call:'clearLoad'});if(!isAircraft())sendDrive();driveSetup();paintGear()};
 $('clearLog').onclick=()=>$('eventLog').textContent='';
 document.querySelectorAll('[data-fault]').forEach(b=>b.onclick=()=>{const f=b.dataset.fault,fl={...ctl.faults};
  if(f==='clear'){set({faults:{},amb:22,fuelOn:true});$('amb').value=22;labels();send({call:'warm',arg:85});log('Faults cleared.','ok');return}
