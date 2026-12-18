@@ -1332,136 +1332,260 @@ function driveTick(dt){
  if(drive.auto&&drive.gear&&performance.now()>drive.shiftAt+600){const ratios=drive.ratios;if(st.rpm>spec.redline*(.55+.4*drive.thr)&&drive.gear<ratios.length)shift(drive.gear+1);else if(st.rpm<spec.redline*(.24+.2*drive.thr)&&drive.gear>1)shift(drive.gear-1)}
 }
 const TINT=[.02,.04,.08,.9,.1];
-function driveScene(){if(!driveR.gl)return;const b=dBatch;b.reset();const k=$('vehicleType').value,x=drive.x,f=Math.floor(dd/8),off=dd-f*8,hash=n=>Math.abs(Math.sin(n*12.9898)*43758.5453)%1;
- const E=(c,r,h,d,mat,em,al)=>b.along('ball',c,[0,1,0],r,h,mat,em||0,al||1,0,d);
- const B=(c,sz,mat,em)=>b.box(c,sz,mat,em||0);
- const T=(c,sz,a,mat,em)=>b.put('box',[sz[0],0,0],[0,Math.cos(a)*sz[1],Math.sin(a)*sz[1]],[0,-Math.sin(a)*sz[2],Math.cos(a)*sz[2]],c,mat,em||0);
- const Cz=(c,r,len,mat,em)=>b.along('cyl',c,[0,0,1],r,len,mat,em||0);
- const Cy=(c,r,len,mat,em)=>b.along('cyl',c,[0,1,0],r,len,mat,em||0);
- B([0,-.15,-60],[160,.1,200],MAT.grass);B([0,-.08,-60],[8.6,.1,200],MAT.road);
- for(let i=0;i<26;i++){const z=-176+i*8+off,n=f-i,h=hash(n);B([0,-.02,z],[.15,.02,3.2],MAT.white);
-  for(const s of [-1,1]){B([s*4.9,.3,z],[.1,.7,.1],MAT.steel);const tx=s*(9+h*7),th=1.8+hash(n+s*7)*1.6,tz=z+(hash(n*3)-.5)*4;B([tx,th/2,tz],[.28,th,.28],MAT.iron);b.along('cone',[tx,th+1.1,tz],[0,1,0],1.1+h*.5,2.6,MAT.grass)}}
- for(const s of [-1,1])B([s*4.9,.55,-60],[.08,.22,200],MAT.alu);
- for(let m=0;m<8;m++){const s=m%2?1:-1;b.along('cone',[s*(60+m*9),9+m%3*4,-120+m*4],[0,1,0],22,18+m%3*8,MAT.grass)}
- /* wheels roll toward -z: top of the tyre moves forward, so the angle runs backwards */
- const wheel=(wx,z,r,w,hub)=>{const q=-dd/r,sd=wx>=x?1:-1;b.along('cyl',[wx,r,z],X,r,w,MAT.rubber);b.along('cyl',[wx+sd*w*.5,r,z],X,r*.68,.02,hub||MAT.alu);
-  for(let a=0;a<5;a++){const t=q+a*1.2566;b.put('box',[.025,0,0],[0,Math.cos(t)*r*.62,Math.sin(t)*r*.62],[0,-Math.sin(t)*.05,Math.cos(t)*.05],[wx+sd*w*.53,r+Math.cos(t)*r*.31,z+Math.sin(t)*r*.31],MAT.steel)}};
- const br=drive.brake>0?1.6:.3,hl=1.4;
- const lamps=(y,z,w,front)=>{for(const s of [-1,1]){if(front)B([x+s*w,y,z],[.42,.09,.05],MAT.white,hl);else B([x+s*w,y,z],[.42,.09,.05],MAT.red,br)}};
- let cam,tgt,shR=15;
- if(k==='plane'||k==='jet'){const y=1+flight.altitude*.20;E([x,y,-.2],k==='jet'?.48:.34,k==='jet'?4.7:3.6,k==='jet'?.48:.34,MAT.paint);E([x,y,-3.7],.32,.9,.32,MAT.paint);B([x,y+.12,.35],[k==='jet'?1.15:.78,.48,1.35],MAT.glass);T([x,y,0],[k==='jet'?10.8:9.2,.18,1.55],-.10,MAT.paint);T([x,y+.05,3.35],[k==='jet'?3.6:3.0,.13,.72],-.04,MAT.paint);B([x,y+.85,3.3],[.18,1.7,.22],MAT.paint);if(k==='jet'){for(const side of [-1,1]){b.along('cyl',[x+side*2.05,y-.12,.25],[0,0,1],.42,2.5,MAT.chrome);b.along('cyl',[x+side*2.05,y-.12,-1.04],[0,0,1],.34,.08,MAT.black)}}else{b.along('cyl',[x,y,-4.65],[0,0,1],.11,.22,MAT.chrome);for(let a=0;a<4;a++){const q=a*Math.PI/2;B([x+Math.cos(q)*.72,y+Math.sin(q)*.72,-4.78],[.12,.08,1.35],MAT.chrome)}}for(const side of [-1,1]){b.along('cyl',[x+side*.7,.35,1.2],[1,0,0],.20,.12,MAT.rubber);b.along('cyl',[x+side*2.3,.32,-.3],[1,0,0],.16,.1,MAT.rubber)}cam=[x+4.5+flight.bank*2,y+3.5,10.5];tgt=[x,y,0];shR=22;}
- else if(k==='sports'){const W=1.9;
-  B([x,.4,0],[W,.3,4.4],MAT.paint);B([x,.3,-2.12],[W*.96,.08,.32],MAT.black);B([x,.3,2.15],[W*.96,.1,.34],MAT.black);
-  T([x,.66,-1.3],[W*.92,.06,1.9],-.1,MAT.paint);T([x,.7,1.55],[W*.92,.06,1.3],.08,MAT.paint);
-  E([x,.58,-1.9],W*.5,.14,.5,MAT.paint);E([x,.6,2.0],W*.5,.16,.45,MAT.paint);
-  for(const s of [-1,1]){E([x+s*(W/2-.1),.52,-1.35],.2,.3,.75,MAT.paint);E([x+s*(W/2-.1),.52,1.35],.22,.33,.82,MAT.paint);B([x+s*(W/2),.38,0],[.04,.08,2],MAT.black);E([x+s*(W/2+.02),.86,-.5],.06,.04,.1,MAT.paint)}
-  E([x,.8,.35],.78,.3,1.25,TINT,0,.92);E([x,.93,.5],.7,.1,.78,MAT.paint);
-  B([x,1.0,2.05],[1.6,.04,.34],MAT.black);for(const s of [-1,1])B([x+s*.7,.86,2.05],[.05,.3,.24],MAT.black);
-  lamps(.55,-2.2,.66,true);lamps(.68,2.22,.64,false);B([x,.5,-2.2],[.9,.14,.05],MAT.black);B([x,.78,2.22],[1.3,.05,.05],MAT.red,br);
-  for(const z of [-1.35,1.35])for(const s of [-1,1])wheel(x+s*W*.5,z,.35,.3);
-  cam=[x*.55+2.5,2.3,7.2];tgt=[x*.8,.7,-1.4]}
- else if(k==='muscle'){const W=2;
-  B([x,.5,0],[W,.5,4.7],MAT.paint);B([x,.78,-1.35],[W*.96,.1,1.9],MAT.paint);B([x,.84,-1.2],[.55,.1,.8],MAT.black);
-  for(const s of [-1,1])B([x+s*.18,.84,0],[.14,.02,3.4],MAT.white);
-  T([x,1.0,-.32],[1.65,.06,.9],-.85,TINT);B([x,1.1,.55],[1.7,.46,1.3],TINT);B([x,1.37,.55],[1.74,.06,1.45],MAT.paint);T([x,1.0,1.5],[1.65,.06,.8],.9,TINT);
-  B([x,.78,1.78],[W*.96,.1,.9],MAT.paint);B([x,.9,2.0],[W*.9,.05,.5],MAT.paint);
-  B([x,.38,-2.36],[W*.98,.16,.1],MAT.chrome);B([x,.38,2.36],[W*.98,.16,.1],MAT.chrome);B([x,.56,-2.36],[1.2,.18,.05],MAT.black);
-  for(const s of [-1,1]){Cz([x+s*.7,.62,-2.38],.12,.05,MAT.chrome);Cz([x+s*.7,.62,-2.4],.08,.04,MAT.white,hl);B([x+s*.62,.68,2.37],[.55,.14,.05],MAT.red,br)}
-  for(const z of [-1.4,1.45])for(const s of [-1,1])wheel(x+s*W*.5,z,.36,.34,MAT.chrome);
-  cam=[x*.55+2.6,2.5,7.6];tgt=[x*.8,.8,-1.5]}
- else if(k==='truck'){const W=2.15;
-  B([x,.8,-1.3],[W,.7,2.4],MAT.paint);B([x,.82,-2.5],[W*.96,.2,.12],MAT.chrome);B([x,1.1,-.9],[W*.94,.12,1.1],MAT.paint);
-  T([x,1.42,-.08],[W*.9,.06,.85],-.75,TINT);B([x,1.5,.52],[W*.92,.62,1.2],TINT);B([x,1.84,.46],[W*.94,.06,1.34],MAT.paint);
-  B([x,.7,1.6],[W,.5,3.6],MAT.paint);for(const s of [-1,1])B([x+s*(W/2-.05),1.14,1.95],[.1,.5,2.9],MAT.paint);B([x,1.14,3.4],[W,.5,.1],MAT.paint);B([x,.95,1.95],[W*.84,.06,2.9],MAT.black);
-  B([x,.5,-2.42],[1.3,.3,.05],MAT.black);lamps(.9,-2.43,.78,true);lamps(1.1,3.42,.9,false);B([x,.32,3.35],[W*.9,.14,.2],MAT.chrome);
-  for(const z of [-1.4,1.9])for(const s of [-1,1])wheel(x+s*(W/2+.02),z,.46,.4,MAT.black);
-  cam=[x*.55+3,3.2,8.6];tgt=[x*.8,.9,-1.3]}
- else if(k==='semi'){const W=2.5,zc=-3;
-  B([x,.9,zc-2.2],[W*.9,.9,1.9],MAT.paint);B([x,1.5,zc-2.2],[W*.9,.06,1.9],MAT.paint);B([x,.8,zc-3.2],[W*.8,.8,.1],MAT.chrome);B([x,1.1,zc-3.15],[1.3,.7,.04],MAT.black);
-  B([x,1.95,zc-.5],[W,2.2,1.9],MAT.paint);T([x,2.2,zc-1.5],[W*.94,.06,1.2],-1.35,TINT);B([x,2.5,zc-.45],[W*.96,.6,1.8],TINT);B([x,3.2,zc-.5],[W*.95,.7,2.0],MAT.paint);B([x,3.55,zc-.5],[W*.9,.12,2.4],MAT.paint);
-  B([x,1.95,zc+1.6],[W*.94,2.3,1.8],MAT.paint);
-  for(const s of [-1,1]){Cy([x+s*1.0,2.3,zc+.1],.07,3.2,MAT.chrome);B([x+s*(W/2+.18),2.2,zc-1.1],[.05,.4,.28],MAT.black);Cz([x+s*.8,1.1,zc-3.2],.16,.08,MAT.white,hl);Cz([x+s*(W/2-.1),.8,zc+.3],.3,1.9,MAT.chrome)}
-  B([x,.55,zc+.8],[W*.95,.28,5.6],MAT.iron);Cy([x,1.0,zc+2.6],.45,.12,MAT.cast);
-  B([x,2.45,zc+8.6],[W,3.4,9.8],MAT.white);B([x,4.2,zc+8.6],[W*.99,.06,9.9],MAT.alu);B([x,.58,zc+8.6],[W*.9,.26,8],MAT.iron);
-  for(const s of [-1,1]){B([x+s*(W/2+.003),2.3,zc+8.6],[.01,.5,9],MAT.paint);B([x+s*(W/2+.003),1.4,zc+8.6],[.01,.2,9],MAT.red)}
-  B([x,2.0,zc+13.52],[W*.96,3,.06],MAT.alu);lamps(.8,zc+13.55,.9,false);B([x,.9,zc+13.58],[W*.9,.18,.06],MAT.red,br);
-  for(const s of [-1,1]){wheel(x+s*1.1,zc-2.6,.52,.4,MAT.alu);for(const z of [zc+1.2,zc+2.5,zc+11,zc+12.3])wheel(x+s*1.1,z,.52,.4,MAT.alu)}
-  cam=[x*.55+7,8.5,zc+19];tgt=[x*.8,1.6,zc+1];shR=24}
- else if(k==='race'){
-  B([x,.38,.2],[.7,.28,3.4],MAT.paint);E([x,.34,-1.55],.3,.2,.9,MAT.paint);E([x,.6,.5],.38,.3,.9,TINT,0,.95);E([x,.72,.9],.26,.16,.6,MAT.black);
-  for(const s of [-1,1]){B([x+s*.65,.4,.55],[.55,.3,1.5],MAT.paint);B([x+s*.6,.25,-1.7],[.9,.04,.35],MAT.black)}
-  B([x,.5,-2.35],[1.9,.06,.4],MAT.black);B([x,1.2,2.0],[1.7,.06,.5],MAT.black);for(const s of [-1,1]){B([x+s*.85,1.0,2.0],[.05,.6,.5],MAT.black);B([x+s*.9,.5,-2.3],[.05,.3,.45],MAT.black)}B([x,.85,1.8],[.08,.7,.5],MAT.paint);
-  B([x,.62,2.3],[.9,.06,.05],MAT.red,br);
-  for(const s of [-1,1]){wheel(x+s*1.0,-1.55,.33,.38,MAT.black);wheel(x+s*1.0,1.5,.35,.46,MAT.black);B([x+s*.6,.42,-1.55],[.7,.04,.04],MAT.steel);B([x+s*.6,.42,1.5],[.7,.04,.04],MAT.steel)}
-  cam=[x*.55+2.4,2.2,7];tgt=[x*.8,.6,-1.4]}
- else if(k==='h2car'){
-  /* Hydrogen prototype: low, four-door passenger-sedan body with four road wheels. */
-  const W=1.96,front=-2.42,rear=2.38;
-  // Underbody, rocker panels and sculpted lower body.
-  B([x,.22,0],[1.72,.18,3.72],MAT.black);
-  B([x,.48,.02],[W,.42,4.48],MAT.paint);
-  B([x,.69,-.02],[W*.985,.16,4.30],MAT.paint);
-  B([x,.76,-1.52],[1.82,.13,1.40],MAT.paint);
-  B([x,.77,1.83],[1.78,.13,.84],MAT.paint);
-  B([x,.36,-2.27],[1.94,.22,.24],MAT.black);
-  B([x,.36,2.25],[1.92,.22,.24],MAT.black);
-  // Blue lower sill accents identify the experimental hydrogen prototype.
-  for(const s of [-1,1]){
-   B([x+s*.965,.36,0],[.055,.16,2.85],MAT.rim);
-   B([x+s*.988,.47,-.08],[.025,.035,2.95],MAT.blue,.24);
+function driveScene(){
+ if(!driveR.gl)return;
+ const b=dBatch;b.reset();
+ const k=$('vehicleType').value,x=drive.x,aircraft=isAircraft();
+ const frameNo=Math.floor(dd/12),offset=dd-frameNo*12;
+ const hash=n=>Math.abs(Math.sin(n*12.9898)*43758.5453)%1;
+ const B=(p,s,m,e=0)=>b.box(p,s,m,e);
+ const E=(p,r,h,d,m,e=0,a=1)=>b.along('ball',p,[0,1,0],r,h,m,e,a);
+ const T=(p,s,a,m)=>b.put('box',[s[0],0,0],[0,Math.cos(a)*s[1],Math.sin(a)*s[1]],[0,-Math.sin(a)*s[2],Math.cos(a)*s[2]],p,m);
+ const C=(p,r,len,m,axis)=>b.along('cyl',p,axis||[0,1,0],r,len,m);
+ const rod=(a,z,r,m)=>b.rod('cyl',a,z,r,m);
+ const wheel=(wx,z,r,w)=>{
+  b.along('cyl',[wx,r,z],X,r,w,MAT.rubber);
+  b.along('cyl',[wx,r,z],X,r*.64,w*1.02,MAT.steel);
+  b.along('tube',[wx,r,z],X,r*.69,w*1.04,MAT.chrome);
+  b.along('cyl',[wx,r,z],X,r*.46,w*1.06,MAT.rim);
+  b.along('cyl',[wx,r,z],X,r*.15,w*1.1,MAT.chrome);
+  b.along('cyl',[wx-w*.57,r,z],X,r*.78,.025,MAT.brass);
+  for(let a=0;a<8;a++){
+   const q=a*Math.PI/4,yy=r+Math.cos(q)*r*.37,zz=z+Math.sin(q)*r*.37;
+   rod([wx-w*.57,r,z],[wx-w*.57,yy,zz],.022,MAT.chrome);
   }
-  // Passenger cabin: glasshouse, roof, sloped windshields and pillars.
-  T([x,1.02,-.77],[1.68,.045,.73],-.48,MAT.glass);
-  T([x,1.02,1.06],[1.66,.045,.59],.54,MAT.glass);
-  B([x,1.34,.12],[1.58,.12,1.42],MAT.paint);
-  B([x,1.31,.12],[1.49,.035,1.30],MAT.black);
-  B([x,1.40,.12],[1.48,.11,1.24],MAT.paint);
-  // Side windows and pillars, on both sides of the cabin.
-  for(const s of [-1,1]){
-   B([x+s*.805,1.12,-.17],[.035,.43,.88],MAT.glass,0);
-   B([x+s*.805,1.12,.88],[.035,.43,.55],MAT.glass,0);
-   B([x+s*.824,1.12,-.72],[.075,.55,.085],MAT.paint);
-   B([x+s*.824,1.12,.38],[.075,.50,.075],MAT.paint);
-   B([x+s*.824,1.12,1.20],[.075,.50,.075],MAT.paint);
-   // Mirrors, door handles, and subtle panel gaps.
-   b.rod('cyl',[x+s*.88,1.02,-.63],[x+s*1.08,1.13,-.69],.035,MAT.chrome);
-   E([x+s*1.12,1.14,-.70],.13,.075,.19,MAT.paint);
-   B([x+s*.991,.80,.18],[.025,.018,.20],MAT.chrome);
-   B([x+s*.991,.80,1.03],[.025,.018,.20],MAT.chrome);
-   B([x+s*.99,.68,.53],[.025,.012,.66],MAT.black);
+ };
+ const runway=()=>{
+  B([0,-.36,-68],[180,.30,260],MAT.sand);
+  B([0,-.17,-68],[54,.12,260],MAT.concrete);
+  B([0,-.09,-68],[36,.10,260],MAT.road);
+  for(let i=0;i<24;i++){
+   const z=-185+i*11+offset*.85;
+   B([0,-.025,z],[.34,.025,5.2],MAT.white);
+   for(const side of [-1,1]){B([side*17,-.025,z],[.16,.025,4.6],MAT.white);C([side*19,.05,z],.11,.18,MAT.led)}
   }
-  // Front fascia, grille, headlights and rear light bar.
-  B([x,.56,front],[1.36,.19,.055],MAT.black);
-  B([x,.47,front-.012],[.78,.045,.025],MAT.rim);
-  B([x,.76,front-.015],[.42,.09,.045],MAT.black);
-  for(const s of [-1,1]){
-   B([x+s*.66,.77,front-.035],[.47,.14,.065],MAT.white,1.05);
-   B([x+s*.68,.58,front-.045],[.28,.055,.04],MAT.orange,.18);
-   B([x+s*.70,.72,rear],[.48,.13,.06],MAT.red,.65);
-   B([x+s*.70,.48,rear],[.20,.055,.045],MAT.white,.12);
+  for(let i=0;i<8;i++){
+   const z=-105+i*19+offset,hh=9+(i%3)*3;
+   B([43,hh/2,z],[20,hh,13],MAT.pastelCream);B([43,hh*.65,z-.03],[20.2,.18,13.2],MAT.white);
+   for(let w=0;w<4;w++)B([34+w*5,hh*.45,z-6.57],[2.2,hh*.55,.05],MAT.glass);
   }
-  B([x,.71,rear+.015],[.78,.045,.04],MAT.red,.36);
-  B([x,.35,rear+.02],[1.38,.12,.055],MAT.black);
-  // Four full-size tyres, alloy hubs and brake details; wheelbase is 2.82 m.
-  for(const z of [-1.42,1.40])for(const s of [-1,1]){
-   const wx=x+s*.99;
-   wheel(wx,z,.365,.30,MAT.chrome);
-   b.along('cyl',[wx+s*.158,.365,z],[1,0,0],.19,.018,MAT.rim);
-   b.along('cyl',[wx+s*.171,.365,z],[1,0,0],.075,.022,MAT.chrome);
+  B([-44,5,-62+offset*.3],[27,10,29],MAT.white);B([-44,10,-62+offset*.3],[28,.35,30],MAT.pastelPink);
+  B([56,13,-70],[5,26,5],MAT.white);B([56,26,-70],[7,.35,7],MAT.orange);
+ };
+ const miamiCity=()=>{
+  B([0,-.34,-68],[190,.28,260],MAT.sand);
+  B([0,-.17,-68],[20,.12,260],MAT.road);
+  B([-11.8,-.06,-68],[3.2,.16,260],MAT.concrete);
+  B([11.8,-.06,-68],[3.2,.16,260],MAT.concrete);
+  B([0,-.04,-68],[.26,.025,260],MAT.yellowLine);
+  for(const side of [-1,1])B([side*9.8,-.04,-68],[.12,.025,260],MAT.white);
+  for(let i=0;i<26;i++){
+   const z=-180+i*9.4+offset*.72;
+   B([0,-.005,z],[.14,.025,3.5],MAT.white);
+   if(i%5===0)for(let q=0;q<6;q++)B([-2.3+q*.9,-.003,z-1.8],[.50,.025,.12],MAT.white);
   }
-  // Roof details and restrained H2 prototype identification.
-  B([x,1.49,.10],[.78,.025,.72],MAT.blue,.20);
-  B([x,.92,0],[.16,.045,.06],MAT.chrome,.28);
-  B([x,.92,-2.05],[.22,.09,.04],MAT.blue,.5);
-  cam=[x*.55+3.0,2.65,8.2];tgt=[x*.8,.88,-.85];shR=16;
+  // Ocean edge, sandy promenade and boardwalk.
+  B([54,-.22,-68],[54,.12,260],MAT.water);
+  B([35,-.09,-68],[2.2,.14,260],MAT.sand);
+  B([39,-.03,-68],[4.5,.10,260],MAT.wood);
+  // Pastel Art Deco hotels with stepped rooflines and repeating window bays.
+  for(let i=0;i<11;i++){
+   const z=-128+i*20+offset,idx=frameNo+i;
+   for(const side of [-1,1]){
+    const w=7.5+hash(idx+side*13)*3.6,depth=13,hgt=15+hash(idx+side*4)*19,cx=side*(16+w/2);
+    const palette=[MAT.artDeco,MAT.pastelPink,MAT.pastelMint,MAT.pastelCream,MAT.pastelBlue];
+    const facade=palette[Math.floor(hash(idx+side*11)*palette.length)];
+    B([cx,hgt/2,z],[w,hgt,depth],facade);
+    B([cx,hgt+.15,z],[w+.42,.30,depth+.24],MAT.white);
+    B([cx,hgt+.39,z],[w*.72,.16,depth*.84],MAT.coral);
+    B([cx,1.12,z],[w+.14,.20,depth+.12],MAT.white);
+    const face=side*16.06;
+    for(let floor=0;floor<Math.floor(hgt/3.5);floor++){
+     const yy=2.35+floor*3.35;
+     for(let col=0;col<3;col++){
+      const zz=z-4.2+col*4.2;
+      B([face,yy,zz],[.075,1.55,1.18],MAT.windowGlass);
+      B([face-side*.05,yy-.85,zz],[.10,.08,1.25],MAT.chrome);
+      if(hash(idx+floor*7+col)>.48)B([face-side*.10,yy-.90,zz],[.20,.10,1.30],MAT.orange);
+     }
+    }
+    // Deco fins, roof caps and balconies.
+    for(let fin=-1;fin<=1;fin+=2)B([cx+fin*w*.38,hgt*.58,z-depth*.50],[.16,hgt*.72,.20],MAT.white);
+    if(hgt>26){B([cx,hgt+.68,z],[w*.46,.20,.16],MAT.coral);B([cx,hgt+.86,z],[w*.28,.06,.16],MAT.white)}
+    if(i%3===0)B([cx-side*(w/2+.18),2.55,z],[.30,.22,depth*.70],MAT.pastelPink);
+   }
+  }
+  // Palms, decorative street lamps and low waterfront buildings.
+  for(let i=0;i<15;i++){
+   const z=-138+i*15+offset,side=i%2?1:-1,tx=side*12.8+(hash(i+frameNo)*.7-.35),top=3.4+hash(i*2+frameNo)*.8;
+   rod([tx,0,z],[tx+.18,top,z+.16],.14,MAT.palmWood);
+   for(let q=0;q<6;q++){
+    const a=q*Math.PI/3,ex=tx+Math.cos(a)*1.9,ey=top-.6-Math.abs(Math.cos(a))*.25,ez=z+Math.sin(a)*1.4;
+    rod([tx+.18,top,z+.16],[ex,ey,ez],.08,MAT.palmLeaf);
+    E([ex,ey,ez],.18,.08,.46,MAT.palmLeaf);
+   }
+   if(i%2===0){
+    const lx=side*10.2;rod([lx,0,z+4],[lx,5.2,z+4],.07,MAT.steel);
+    rod([lx,5.2,z+4],[lx-side*.65,5.45,z+4],.055,MAT.steel);
+    E([lx-side*.7,5.4,z+4],.19,.09,.22,MAT.led,1);
+   }
+  }
+  for(let i=0;i<6;i++){
+   const z=-100+i*31+offset*.45,side=i%2?1:-1,hx=side*(49+i%3*8),hh=22+(i%4)*7;
+   B([hx,hh/2,z],[10,hh,13],i%2?MAT.pastelBlue:MAT.pastelCream);
+   for(let f=0;f<Math.floor(hh/3.5);f++)for(let c=0;c<3;c++)B([hx-side*5.08,2.1+f*3.5,z-4+c*4],[.06,1.1,1.25],MAT.windowGlass);
+  }
+ };
+ if(aircraft)runway();else miamiCity();
+
+ if(aircraft){
+  const baseY=.65+flight.altitude*.055,cp=Math.cos(flight.pitch),sp=Math.sin(flight.pitch),cb=Math.cos(flight.bank),sb=Math.sin(flight.bank);
+  const R=v=>{const py=v[1]*cp-v[2]*sp,pz=v[1]*sp+v[2]*cp;return [v[0]*cb-py*sb,v[0]*sb+py*cb,pz]};
+  const P=v=>{const q=R(v);return [x+q[0],baseY+q[1],q[2]]};
+  const PB=(p,s,ang,m,e=0)=>{const ca=Math.cos(ang),sa=Math.sin(ang);b.put('box',R([ca*s[0],sa*s[0],0]),R([-sa*s[1],ca*s[1],0]),R([0,0,s[2]]),P(p),m,e)};
+  const PE=(p,r,h,d,m,e=0,a=1)=>b.put('ball',R([r,0,0]),R([0,h,0]),R([0,0,d]),P(p),m,e,a);
+  const PR=(a,z,r,m)=>b.rod('cyl',P(a),P(z),r,m);
+  const PC=(p,dir,r,h,m)=>b.along('cyl',P(p),R(dir),r,h,m);
+  const tyre=(p,r)=>{PC(p,[1,0,0],r,.18,MAT.rubber);PC([p[0]+.09,p[1],p[2]],[1,0,0],r*.55,.03,MAT.chrome)};
+  let cam,tgt,range;
+  if(k==='plane'){
+   // Single-engine, high-wing trainer with tall cabin, fixed tricycle gear and visible propeller.
+   PE([0,0,-.20],.34,.39,4.25,MAT.aircraftWhite);
+   PE([0,.04,-3.55],.35,.33,.92,MAT.aircraftWhite);
+   PE([0,.10,-.95],.43,.34,1.15,MAT.glass);
+   PB([0,-.02,-.12],[9.4,.15,1.50],0,MAT.aircraftWhite);
+   for(const side of [-1,1]){
+    PB([side*4.25,-.02,.15],[1.25,.12,1.18],side*.08,MAT.aircraftWhite);
+    PR([side*.60,-.18,.45],[side*3.05,-.70,.72],.035,MAT.steel);
+    PB([side*1.22,.20,-1.02],[.76,.05,.54],0,MAT.glass);
+    PB([side*1.22,.20,-.02],[.68,.05,.44],0,MAT.glass);
+    PB([side*1.08,.20,.88],[.50,.05,.40],0,MAT.glass);
+    PR([side*.18,-.27,-2.82],[side*.18,-.82,-2.82],.045,MAT.chrome);tyre([side*.18,-.94,-2.82],.23);
+    PR([side*.18,-.29,1.12],[side*.18,-.78,1.12],.045,MAT.chrome);tyre([side*.18,-.90,1.12],.22);
+   }
+   PB([0,.02,3.18],[3.0,.12,.82],0,MAT.aircraftWhite);
+   PB([0,.48,3.05],[.14,.98,.84],0,MAT.aircraftWhite);
+   PB([0,.43,3.08],[.08,.56,.36],0,MAT.coral);
+   PC([0,0,-4.25],[0,0,1],.10,.34,MAT.chrome);
+   const spin=dd*3.1;
+   for(let q=0;q<2;q++)PB([0,0,-4.43],[.17,1.28,.07],spin+q*Math.PI/2,MAT.chrome);
+   PE([0,0,-4.46],.15,.15,.18,MAT.aircraftBlue);
+   for(const side of [-1,1]){PE([side*.42,.15,-.96],.10,.07,.15,MAT.led,1);PE([side*.42,.15,.9],.08,.06,.12,MAT.tail,.4)}
+   cam=[x+5.0,baseY+3.2,8.4];tgt=[x,baseY,0];range=22;
+  }else{
+   // Twin-turbofan narrow-body airliner: long fuselage, swept low wings, two nacelles and a high swept tail.
+   PE([0,0,0],.68,.70,8.8,MAT.aircraftWhite);
+   PE([0,.02,-6.95],.58,.58,1.48,MAT.aircraftWhite);
+   PE([0,0,5.90],.45,.48,1.35,MAT.aircraftWhite);
+   PB([0,.26,-6.02],[.90,.30,.54],0,MAT.glass);
+   for(const side of [-1,1]){
+    for(let i=0;i<18;i++){const z=-4.9+i*.54;PE([side*.60,.17,z],.052,.085,.11,MAT.windowGlass)}
+    PB([side*3.65,-.10,.20],[7.6,.17,4.0],side*.15,MAT.aircraftWhite);
+    PB([side*8.85,-.08,1.42],[4.4,.13,2.5],side*.25,MAT.aircraftWhite);
+    PB([side*11.05,-.02,1.75],[.40,.72,1.42],side*.15,MAT.aircraftBlue);
+    PE([side*4.85,-.67,-.15],.60,.60,1.80,MAT.aircraftWhite);
+    PC([side*4.85,-.67,-1.50],[0,0,1],.48,.10,MAT.chrome);
+    PC([side*4.85,-.67,-1.64],[0,0,1],.34,.06,MAT.black);
+    PE([side*4.85,-.67,1.48],.43,.43,.65,MAT.steel);
+    PB([side*4.85,-.79,-.02],[.76,.08,2.35],0,MAT.aircraftBlue);
+    PR([side*3.5,-.46,.35],[side*3.5,-1.20,.35],.08,MAT.chrome);tyre([side*3.5,-1.34,.35],.38);
+    PE([side*11.15,.16,-1.76],.085,.085,.085,MAT.led,1);
+   }
+   PB([0,.03,5.98],[7.0,.15,1.95],0,MAT.aircraftWhite);
+   PB([0,.68,5.76],[.22,1.45,2.10],-.20,MAT.aircraftWhite);
+   PB([0,.86,5.70],[.12,.72,1.0],-.20,MAT.coral);
+   PR([0,-.42,-4.66],[0,-1.45,-4.66],.09,MAT.chrome);tyre([0,-1.56,-4.68],.30);
+   PB([0,-.45,-.08],[25.2,.13,2.15],0,MAT.aircraftWhite);
+   PB([0,-.22,1.0],[24.2,.09,.42],0,MAT.aircraftBlue);
+   cam=[x+12.2,baseY+8.0,16.6];tgt=[x,baseY,0];range=38;
+  }
+  driveR.render([b],cam,tgt,.83,range);return;
  }
- else{
-  // Motorcycle preset (kept separate from the four-wheel H2 prototype).
-  wheel(x,-.8,.36,.14);wheel(x,.8,.36,.2);B([x,.62,-.05],[.28,.3,1.1],MAT.paint);E([x,.95,-.3],.22,.2,.38,MAT.paint);B([x,.9,.5],[.22,.1,.8],MAT.black);
-  b.rod('cyl',[x,.36,-.8],[x,.95,-.5],.05,MAT.chrome);B([x,1.4,.1],[.4,.55,.28],MAT.black);E([x,1.85,.0],.17,.19,.19,MAT.white);
-  B([x,.7,.92],[.2,.08,.05],MAT.red,br);Cz([x,.95,-1.05],.08,.06,MAT.white,hl);
-  cam=[x*.55+2,2.0,5.5];tgt=[x*.8,.8,-1.2]}
- driveR.render([b],cam,tgt,.8,shR);
+
+ const paint=k==='muscle'?MAT.vehicleRed:k==='truck'?MAT.vehicleTeal:k==='race'?MAT.vehicleYellow:k==='sedan'?MAT.vehicleSilver:MAT.vehicleBlue;
+ const brakeGlow=drive.brake>.08?.9:.22;
+ if(k==='sports'){
+  B([x,.34,0],[1.78,.34,4.72],MAT.black);B([x,.54,-.18],[1.92,.50,4.62],paint);
+  B([x,.68,-1.42],[1.84,.18,1.62],paint);B([x,.70,1.65],[1.78,.17,1.14],paint);
+  for(const side of [-1,1]){
+   E([x+side*.88,.55,-1.35],.34,.38,.72,paint);E([x+side*.90,.55,1.42],.36,.39,.70,paint);
+   B([x+side*.97,.42,0],[.08,.20,3.45],MAT.black);
+   B([x+side*.98,.66,.30],[.035,.025,.45],MAT.chrome);
+   B([x+side*1.02,1.02,-.55],[.22,.10,.18],MAT.vehicleBlue);
+   T([x+side*.50,1.02,-.42],[.66,.045,1.18],-.12,MAT.glass);
+   B([x+side*1.0,.74,1.15],[.045,.025,.78],MAT.chrome);
+  }
+  E([x,.91,.10],.73,.43,1.30,MAT.glass);B([x,1.20,.23],[1.18,.12,1.20],paint);
+  T([x,1.02,-.95],[1.42,.05,.88],-.45,MAT.glass);T([x,1.02,1.18],[1.4,.05,.70],.46,MAT.glass);
+  B([x,1.15,.18],[1.12,.06,.96],paint);
+  for(const side of [-1,1]){
+   B([x+side*.58,1.22,.18],[.045,.38,1.02],MAT.black);
+   B([x+side*.93,.60,-2.25],[.15,.09,.055],MAT.led,1);B([x+side*.91,.62,2.28],[.18,.11,.06],MAT.tail,brakeGlow);
+   for(const z of [-1.40,1.42])wheel(x+side*.99,z,.365,.30);
+  }
+  B([x,.47,-2.53],[1.05,.15,.08],MAT.black);B([x,.46,2.48],[1.55,.18,.08],MAT.black);
+  B([x,.80,2.12],[1.60,.05,.25],MAT.black);
+  cam=[x+3.1,2.65,8];tgt=[x,.78,-.7];
+ }else if(k==='muscle'){
+  B([x,.45,0],[2.02,.54,5.05],paint);B([x,.72,-1.55],[2,.16,1.55],paint);B([x,.72,1.65],[1.98,.18,1.3],paint);
+  B([x,1.12,.23],[1.7,.78,1.86],MAT.glass);B([x,1.5,.25],[1.72,.14,1.72],paint);
+  for(const side of [-1,1]){
+   T([x+side*.49,1.15,-.65],[.55,.05,.86],-.38,MAT.glass);T([x+side*.49,1.15,1.10],[.55,.05,.78],.38,MAT.glass);
+   B([x+side*.89,.85,.22],[.06,.68,1.72],paint);B([x+side*.96,.61,.14],[.07,.12,3.7],MAT.black);
+   for(const z of [-1.58,1.52]){E([x+side*.96,.56,z],.4,.39,.64,paint);wheel(x+side*1.03,z,.39,.34)}
+   B([x+side*.72,.60,-2.40],[.46,.10,.05],MAT.led,1);B([x+side*.73,.62,2.50],[.50,.12,.05],MAT.tail,brakeGlow);
+  }
+  B([x,.86,-2.48],[1.38,.24,.10],MAT.black);B([x,.99,-1.45],[.65,.17,.68],MAT.vehicleRed);
+  B([x,.46,2.50],[1.65,.22,.08],MAT.chrome);B([x,.50,-2.56],[1.45,.12,.07],MAT.black);
+  cam=[x+3.4,3.0,8.6];tgt=[x,.82,-.6];
+ }else if(k==='truck'){
+  B([x,.38,.35],[2.16,.38,4.65],MAT.black);B([x,.75,-1.45],[2.2,.88,2.05],MAT.vehicleTeal);B([x,1.36,-1.15],[1.92,.72,1.3],MAT.vehicleTeal);
+  T([x,1.32,-1.92],[1.88,.06,.8],-.55,MAT.glass);B([x,1.34,-.58],[1.82,.06,.52],MAT.glass);B([x,1,.95],[2.12,.35,2.35],MAT.vehicleSilver);
+  for(const side of [-1,1]){
+   B([x+side*1.05,1.01,.95],[.08,.72,2.2],MAT.vehicleTeal);B([x+side*1.05,.65,.95],[.10,.16,2.16],MAT.chrome);
+   B([x+side*1.06,.74,-2.38],[.25,.13,.06],MAT.led,1);B([x+side*1.06,.75,2.65],[.28,.13,.06],MAT.tail,brakeGlow);
+   for(const z of [-1.55,1.72]){E([x+side*1.03,.58,z],.46,.44,.67,MAT.vehicleTeal);wheel(x+side*1.12,z,.44,.37)}
+  }
+  B([x,.48,-2.54],[1.92,.22,.09],MAT.chrome);B([x,.48,2.58],[1.92,.22,.08],MAT.chrome);
+  B([x,1.03,2.05],[1.82,.04,.10],MAT.black);
+  cam=[x+3.5,3.3,9.5];tgt=[x,.95,-.3];
+ }else if(k==='semi'){
+  const zc=-3.1;
+  B([x,.64,zc-2.1],[2.45,1.1,2],MAT.vehicleBlue);B([x,1.46,zc-2],[2.2,.76,1.65],MAT.glass);
+  B([x,1.95,zc-1.95],[2.3,.16,1.85],MAT.vehicleBlue);
+  T([x,1.55,zc-2.9],[2.12,.07,.98],-.52,MAT.glass);
+  B([x,.48,zc-3.18],[2.3,.24,.12],MAT.chrome);B([x,1,zc+.3],[2.15,.2,3.9],MAT.steel);
+  B([x,2.48,zc+8.1],[2.65,3.25,11],MAT.white);B([x,4.13,zc+8.1],[2.7,.11,11.2],MAT.chrome);
+  B([x,2.49,zc+2.55],[2.72,.12,.08],MAT.vehicleRed);
+  for(const side of [-1,1]){B([x+side*1.34,2.4,zc+8.1],[.04,2.8,10.8],MAT.pastelBlue);for(const z of [zc-2.5,zc+1,zc+2.4,zc+10.6,zc+12])wheel(x+side*1.18,z,.49,.4);C([x+side*.92,2,zc+.15],.07,3.8,MAT.chrome,X)}
+  B([x,1.08,zc-3.23],[1.6,.12,.06],MAT.led,1);cam=[x+7.2,8.2,zc+18];tgt=[x,1.45,zc+1];
+ }else if(k==='race'){
+  B([x,.36,-.1],[.82,.28,4.05],MAT.vehicleYellow);E([x,.42,-1.67],.38,.25,.85,MAT.vehicleYellow);E([x,.67,.52],.42,.28,.95,MAT.vehicleBlue);
+  B([x,.88,.65],[.48,.25,.85],MAT.black);B([x,1.18,.45],[.12,.66,.12],MAT.chrome);
+  B([x,.35,-2.45],[2.3,.09,.42],MAT.black);B([x,1.05,2],[2.35,.1,.38],MAT.black);
+  for(const side of [-1,1]){B([x+side*.72,.41,.5],[.48,.22,1.65],MAT.vehicleYellow);B([x+side*.78,.3,-1.66],[.95,.06,.42],MAT.vehicleBlue);wheel(x+side*1.02,-1.55,.34,.38);wheel(x+side*1.04,1.52,.39,.44);B([x+side*.91,1.2,1.96],[.08,.7,.08],MAT.black);B([x+side*.86,1.56,1.99],[.08,.08,.74],MAT.black)}
+  E([x,.75,.35],.45,.32,.55,MAT.glass);B([x,.93,2.15],[1.75,.06,.48],MAT.black);cam=[x+3.4,2.7,8.2];tgt=[x,.65,-.4];
+ }else if(k==='bike'){
+  wheel(x,-1.17,.4,.16);wheel(x,1.18,.41,.18);rod([x,.46,-1.17],[x,.94,-.54],.055,MAT.chrome);rod([x,.46,-1.17],[x,.82,-.28],.045,MAT.chrome);rod([x,.46,1.18],[x,.90,.35],.055,MAT.chrome);
+  E([x,.70,.02],.38,.35,.48,MAT.cast);E([x,.72,-.48],.3,.25,.75,MAT.vehicleRed);B([x,.98,.6],[.4,.12,.95],MAT.black);E([x,1.04,-.72],.28,.24,.42,MAT.vehicleRed);E([x,1.21,-.9],.2,.2,.18,MAT.led,1);
+  rod([x,.85,-.55],[x,.72,1.18],.055,MAT.chrome);rod([x,1.10,-.85],[x+.72,1.23,-.55],.035,MAT.chrome);rod([x,1.10,-.85],[x-.72,1.23,-.55],.035,MAT.chrome);
+  cam=[x+2.8,2.6,6.8];tgt=[x,.8,-.2];
+ }else{
+  B([x,.35,0],[1.86,.34,4.85],MAT.black);B([x,.62,0],[2.03,.52,4.8],paint);
+  B([x,.82,-1.48],[1.96,.24,1.24],paint);B([x,.8,1.65],[1.92,.23,1.12],paint);
+  B([x,1.13,.12],[1.7,.68,2.1],MAT.glass);B([x,1.49,.14],[1.73,.12,1.94],paint);
+  T([x,1.14,-.94],[1.66,.05,.72],-.42,MAT.glass);T([x,1.14,1.12],[1.64,.05,.68],.42,MAT.glass);
+  for(const side of [-1,1]){
+   B([x+side*.86,1.13,.12],[.05,.54,1.78],MAT.vehicleSilver);
+   for(const z of [-.42,.62])B([x+side*.9,.83,z],[.04,.025,.23],MAT.chrome);
+   T([x+side*.48,1.15,-.35],[.65,.04,.75],-.08,MAT.glass);
+   T([x+side*.48,1.15,.76],[.65,.04,.55],.08,MAT.glass);
+   for(const z of [-1.46,1.48]){E([x+side*.94,.55,z],.37,.37,.66,paint);wheel(x+side*1,z,.36,.3)}
+   B([x+side*.99,.67,-2.31],[.21,.1,.05],MAT.led,1);B([x+side*.99,.68,2.35],[.22,.11,.05],MAT.tail,brakeGlow);
+  }
+  B([x,.49,-2.48],[1.25,.17,.08],MAT.chrome);B([x,.49,2.48],[1.3,.15,.08],MAT.chrome);cam=[x+3.2,2.85,8.2];tgt=[x,.82,-.55];
+ }
+ driveR.render([b],cam,tgt,.82,k==='semi'?30:17);
 }
 /* ---------- calculators ---------- */
 function calc(){const v=id=>Number($(id).value)||0;
