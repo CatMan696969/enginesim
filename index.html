@@ -1269,7 +1269,10 @@ function configureH2Car(){
  if(!running())startEngine();toast('Hydrogen prototype configured. Use W / ↑ to accelerate.');
 }
 function driveSetup(){
- const vehicle=$('vehicleType').value;if(isAircraft()){drive.gear=1;drive.ratios=[1];drive.final=1;drive.brake=0;set({drive:null});$('gearRow').textContent='FLIGHT CONTROLS';$('flightHud').hidden=false;paintGear();return}$('flightHud').hidden=true;
+ const vehicle=$('vehicleType').value;
+ if(vehicle==='jet'&&spec.layout!=='jet'){loadEngine({name:'Turbofan Flight Demonstrator',layout:'jet',fuel:'kerosene',thrust:62000,sfc:2.7e-5,opr:18,fadec:true,redline:16500});return}
+ if(vehicle==='plane'&&spec.layout==='jet'){loadEngine({name:'Continental-Style Flat-Four Demonstrator',layout:'boxer',cylinders:4,fuel:'avgas',aspiration:'na',bore:105,stroke:100,compression:8.5,redline:2800,bank:180,rod:165,flywheel:.65,ve:.88,cam:25});return}
+ if(isAircraft()){drive.gear=1;drive.ratios=[1];drive.final=1;drive.brake=0;set({drive:null});$('gearRow').textContent='FLIGHT CONTROLS';$('flightHud').hidden=false;paintGear();return}$('flightHud').hidden=true;
  if(spec.layout==='jet'){drive.gear=0;set({drive:null});$('driveStatus').textContent='SELECT JET AIRCRAFT';return}
  const n=Number($('gearCount').value),v=VEH[vehicle];drive.ratios=Array.from({length:n},(_,i)=>v.top*Math.pow(v.low/v.top,i/(n-1)));
  /* gear the vehicle to the engine so slow diesels and screaming V10s both work */
