@@ -1291,31 +1291,45 @@ function drawGauges(){const g=plot('gauges');if(!g)return;const {x,w,h}=g,k=h/15
  x.restore()}
 
 /* ---------- drive ---------- */
-const VEH={plane:{mass:1200,final:1,tire:.62,cda:.035,top:1,low:1,wing:16,clmax:1.45},jet:{mass:12000,final:1,tire:.72,cda:.055,top:1,low:1,wing:32,clmax:1.35},sports:{mass:1450,final:3.55,tire:.33,cda:.68,top:3.2,low:.72},muscle:{mass:1850,final:3.23,tire:.35,cda:.82,top:2.9,low:.7},truck:{mass:2650,final:3.73,tire:.39,cda:1.1,top:3.8,low:.69},semi:{mass:8500,final:3.9,tire:.53,cda:4.5,top:12,low:.75},race:{mass:980,final:4.1,tire:.32,cda:.55,top:3.1,low:.9},bike:{mass:280,final:5.2,tire:.3,cda:.35,top:2.8,low:1.1},h2car:{mass:1550,final:3.65,tire:.34,cda:.62,top:3.25,low:.72}};
-let dd=0;const flight={speed:0,altitude:0,pitch:0,bank:0,vertical:0};const isAircraft=()=>['plane','jet'].includes($('vehicleType').value);const drive={gear:0,auto:true,brake:0,thr:0,x:0,steer:0,shiftAt:0,peak:400};
+const VEH={plane:{mass:1200,final:1,tire:.55,cda:.035,top:1,low:1,wing:16,clmax:1.48},jet:{mass:24000,final:1,tire:.72,cda:.052,top:1,low:1,wing:70,clmax:1.42},sports:{mass:1450,final:3.55,tire:.33,cda:.68,top:3.2,low:.72},muscle:{mass:1850,final:3.23,tire:.35,cda:.82,top:2.9,low:.7},truck:{mass:2650,final:3.73,tire:.39,cda:1.1,top:3.8,low:.69},semi:{mass:8500,final:3.9,tire:.53,cda:4.5,top:12,low:.75},race:{mass:980,final:4.1,tire:.32,cda:.55,top:3.1,low:.9},bike:{mass:280,final:5.2,tire:.3,cda:.35,top:2.8,low:1.1},sedan:{mass:1650,final:3.4,tire:.34,cda:.58,top:3.4,low:.74}};
+let dd=0;const flight={speed:0,altitude:0,pitch:0,bank:0,vertical:0};const drive={gear:0,auto:true,brake:0,thr:0,x:0,steer:0,shiftAt:0,peak:400};
 
+function isAircraft(){return $('vehicleType').value==='plane'||$('vehicleType').value==='jet'}
 function driveSetup(){
- const vehicle=$('vehicleType').value;
- if(vehicle==='jet'&&spec.layout!=='jet'){loadEngine({name:'Turbofan Flight Demonstrator',layout:'jet',fuel:'kerosene',thrust:62000,sfc:2.7e-5,opr:18,fadec:true,redline:16500});return}
- if(vehicle==='plane'&&spec.layout==='jet'){loadEngine({name:'Continental-Style Flat-Four Demonstrator',layout:'boxer',cylinders:4,fuel:'avgas',aspiration:'na',bore:105,stroke:100,compression:8.5,redline:2800,bank:180,rod:165,flywheel:.65,ve:.88,cam:25});return}
- if(isAircraft()){drive.gear=1;drive.ratios=[1];drive.final=1;drive.brake=0;set({drive:null});$('gearRow').textContent='FLIGHT CONTROLS';$('flightHud').hidden=false;paintGear();return}$('flightHud').hidden=true;
- if(spec.layout==='jet'){drive.gear=0;set({drive:null});$('driveStatus').textContent='SELECT JET AIRCRAFT';return}
- const n=Number($('gearCount').value),v=VEH[vehicle];drive.ratios=Array.from({length:n},(_,i)=>v.top*Math.pow(v.low/v.top,i/(n-1)));
- /* gear the vehicle to the engine so slow diesels and screaming V10s both work */
- drive.final=v.final*spec.redline/7000;const d=makeDyno(spec,ctl.amb);let peak=0,r,i=0;while((r=d.next())){peak=Math.max(peak,r.torque);if(++i>14)break}drive.peak=peak||400;
- const h=$('gearRow');h.textContent='';['N',...drive.ratios.map((_,i)=>String(i+1))].forEach((t,i)=>{const b=document.createElement('button');b.className='gear';b.textContent=t;b.onclick=()=>shift(i);h.appendChild(b)});drive.gear=Math.min(drive.gear,n);sendDrive();paintGear();
+ const vehicle=$('vehicleType').value,aircraft=isAircraft();
+ if(vehicle==='jet'&&spec.layout!=='jet'){loadEngine({name:'Twin-turbofan regional jet demonstrator',layout:'jet',fuel:'kerosene',thrust:78000,sfc:2.65e-5,opr:20,fadec:true,redline:16500});return}
+ if(vehicle==='plane'&&(spec.layout==='jet'||spec.cylinders>4||!['inline','boxer'].includes(spec.layout)||spec.fuel!=='avgas')){loadEngine({name:'AvGas flat-four aircraft engine',layout:'boxer',cylinders:4,fuel:'avgas',aspiration:'na',bore:105,stroke:100,compression:8.5,redline:2900,bank:180,rod:165,flywheel:.65,ve:.92,cam:25});return}
+ if(!aircraft&&spec.layout==='jet'){loadEngine({name:'Compact road I4 2.0L',layout:'inline',cylinders:4,fuel:'gasoline',bore:86,stroke:86,compression:10.5,redline:6800,bank:0,rod:146,flywheel:.18,ve:1,cam:48});return}
+ $('flightHud').hidden=!aircraft;$('gearCount').closest('.field').hidden=aircraft;$('autoGear').hidden=aircraft;$('transmissionLabel').textContent=aircraft?'FLIGHT CONTROLS':'TRANSMISSION';
+ if(aircraft){drive.gear=1;drive.ratios=[1];drive.final=1;drive.brake=0;drive.thr=0;$('gearRow').textContent=vehicle==='jet'?'JET THROTTLE · AIRBRAKE':'PROPELLER · PITCH · BANK';$('driveStatus').textContent=vehicle.toUpperCase()+' · '+(vehicle==='jet'?'TURBOFAN':'PISTON / PROPELLER');set({drive:null});return}
+ const n=Number($('gearCount').value),v=VEH[vehicle];drive.ratios=Array.from({length:n},(_,i)=>v.top*Math.pow(v.low/v.top,i/(n-1)));drive.final=v.final*spec.redline/7000;
+ const d=makeDyno(spec,ctl.amb);let peak=0,r,i=0;while((r=d.next())){peak=Math.max(peak,r.torque);if(++i>14)break}drive.peak=peak||400;
+ const row=$('gearRow');row.textContent='';['N',...drive.ratios.map((_,i)=>String(i+1))].forEach((t,i)=>{const q=document.createElement('button');q.className='gear';q.textContent=t;q.onclick=()=>shift(i);row.appendChild(q)});
+ drive.gear=Math.min(drive.gear,n);sendDrive();paintGear();
 }
-function sendDrive(){const v=VEH[$('vehicleType').value];const cut=performance.now()<drive.shiftAt;set({drive:{gear:cut?0:drive.gear,ratios:drive.ratios,final:drive.final,tire:v.tire,mass:v.mass,cda:v.cda,brake:drive.brake,clutch:drive.peak*1.5}})}
-function shift(g){g=clamp(g,0,drive.ratios.length);if(g===drive.gear)return;drive.gear=g;drive.shiftAt=performance.now()+130;sendDrive();setTimeout(sendDrive,140);paintGear()}
-function paintGear(){[...$('gearRow').children].forEach((b,i)=>b.classList.toggle('active',i===drive.gear));$('driveStatus').textContent=$('vehicleType').value.toUpperCase()+' · '+(drive.gear?'GEAR '+drive.gear+' / '+drive.ratios.length:'NEUTRAL')}
+function sendDrive(){const v=VEH[$('vehicleType').value];if(!v||isAircraft())return;const cut=performance.now()<drive.shiftAt;set({drive:{gear:cut?0:drive.gear,ratios:drive.ratios,final:drive.final,tire:v.tire,mass:v.mass,cda:v.cda,brake:drive.brake,clutch:drive.peak*1.5}})}
+function shift(g){if(isAircraft())return;g=clamp(g,0,drive.ratios.length);if(g===drive.gear)return;drive.gear=g;drive.shiftAt=performance.now()+130;sendDrive();setTimeout(sendDrive,140);paintGear()}
+function paintGear(){if(isAircraft()){$('driveStatus').textContent=$('vehicleType').value.toUpperCase()+' · FLIGHT TEST';return}[...$('gearRow').children].forEach((b,i)=>b.classList.toggle('active',i===drive.gear));$('driveStatus').textContent=$('vehicleType').value.toUpperCase()+' · '+(drive.gear?'GEAR '+drive.gear+' / '+drive.ratios.length:'NEUTRAL')}
 function driveTick(dt){
- const aircraft=isAircraft(),up=held.w,down=held.s,thr=up?100:Number($('driveThrottle').value),br=down?100:Number($('brake').value);
- drive.thr=thr/100;$('driveThrottleVal').textContent=thr+'%';$('brakeVal').textContent=br+'%';
- if(aircraft){drive.brake=br/100;const v=VEH[$('vehicleType').value],rho=1.225*Math.exp(-Math.max(0,flight.altitude)/8500),q=.5*rho*flight.speed*flight.speed,lift=q*v.wing*v.clmax*clamp(.35+flight.pitch*.55,0,1.55),weight=v.mass*9.81,thrust=spec.layout==='jet'?Math.max(0,st.thrust):Math.max(0,st.power)*745.7*.72/Math.max(flight.speed,18),drag=q*v.cda*13+flight.speed*5.5;flight.speed=Math.max(0,flight.speed+(thrust-drag-drive.brake*9000)/v.mass*dt);const steer=(held.a||held.arrowleft?-1:0)+(held.d||held.arrowright?1:0);flight.bank=clamp(flight.bank+steer*dt*1.35,-.85,.85);flight.pitch=clamp(flight.pitch+((held.arrowup?1:0)-(held.arrowdown?1:0))*dt*.65,-.22,.34);flight.vertical=clamp(flight.vertical+(lift-weight)/v.mass*dt,-18,24);flight.altitude=Math.max(0,flight.altitude+flight.vertical*dt);if(flight.altitude===0&&flight.vertical<0)flight.vertical=0;$('flightSpeed').textContent=fmt(flight.speed*3.6)+' km/h';$('flightAltitude').textContent=fmt(flight.altitude)+' m';$('flightState').textContent=flight.altitude>2?(flight.vertical>1?'CLIMBING':flight.vertical< -1?'DESCENDING':'AIRBORNE'):(flight.speed>45?'ROTATION / LIFT':'ON RUNWAY');$('speedRead').textContent=fmt(flight.speed*3.6)+' km/h';$('driveRpm').textContent=fmt(st.rpm);$('driveStatus').textContent=$('vehicleType').value.toUpperCase()+' · '+(spec.layout==='jet'?'JET THRUST':'PROPELLER POWER');return}
+ const aircraft=isAircraft(),up=aircraft?held.w:(held.w||held.arrowup),down=aircraft?held.s:(held.s||held.arrowdown);
+ const thr=up?100:Number($('driveThrottle').value),br=down?100:Number($('brake').value);drive.thr=thr/100;
+ $('driveThrottleVal').textContent=fmt(thr,0)+'%';$('brakeVal').textContent=fmt(br,0)+'%';
+ if(aircraft){
+  const v=VEH[$('vehicleType').value],rho=1.225*Math.exp(-Math.max(0,flight.altitude)/8500),q=.5*rho*flight.speed*flight.speed;
+  const alpha=clamp(flight.pitch+.08,-.08,.42),cl=clamp(.28+alpha*3.25,0,v.clmax),lift=q*v.wing*cl,weight=v.mass*9.81;
+  const thrust=spec.layout==='jet'?Math.max(0,st.thrust):Math.max(0,st.power)*745.7*.74/Math.max(flight.speed,12),drag=q*v.cda+flight.speed*5.2+drive.brake*9500;
+  flight.speed=Math.max(0,flight.speed+(thrust-drag)/v.mass*dt);
+  const roll=(held.a||held.arrowleft?-1:0)+(held.d||held.arrowright?1:0);flight.bank=clamp(flight.bank+roll*dt*1.05,-.9,.9);
+  const pitchInput=(held.arrowup?1:0)-(held.arrowdown?1:0);flight.pitch=clamp(flight.pitch+pitchInput*dt*.48,-.16,.30);
+  flight.vertical=clamp(flight.vertical+(lift-weight)/v.mass*dt,-20,20);flight.altitude=Math.max(0,flight.altitude+flight.vertical*dt);if(flight.altitude===0&&flight.vertical<0)flight.vertical=0;
+  $('flightSpeed').textContent=fmt(flight.speed*3.6)+' km/h';$('flightAltitude').textContent=fmt(flight.altitude)+' m';
+  $('flightState').textContent=flight.altitude>3?(flight.vertical>1?'CLIMBING':flight.vertical< -1?'DESCENDING':'AIRBORNE'):(flight.speed>45?'ROTATION / LIFT':'ON RUNWAY');
+  $('speedRead').textContent=fmt(flight.speed*3.6)+' km/h';$('driveRpm').textContent=fmt(st.rpm);$('driveStatus').textContent=$('vehicleType').value.toUpperCase()+' · '+(spec.layout==='jet'?'TURBOFAN THRUST':'PROPELLER POWER');return;
+ }
  if(br/100!==drive.brake&&ctl.drive){drive.brake=br/100;sendDrive()}
- const steer=(held.a||held.arrowleft?-1:0)+(held.d||held.arrowright?1:0);drive.x=clamp(drive.x+steer*dt*3*Math.min(1,st.speed/30),-3,3);
+ const steer=(held.a||held.arrowleft?-1:0)+(held.d||held.arrowright?1:0);drive.x=clamp(drive.x+steer*dt*3*Math.min(1,st.speed/30),-3.8,3.8);
  if(drive.auto&&!drive.gear&&drive.thr>.05&&drive.ratios)shift(1);
- if(drive.auto&&drive.gear&&performance.now()>drive.shiftAt+600){const rr=drive.ratios;if(st.rpm>spec.redline*(.55+.4*drive.thr)&&drive.gear<rr.length)shift(drive.gear+1);else if(st.rpm<spec.redline*(.24+.2*drive.thr)&&drive.gear>1)shift(drive.gear-1)}
+ if(drive.auto&&drive.gear&&performance.now()>drive.shiftAt+600){const ratios=drive.ratios;if(st.rpm>spec.redline*(.55+.4*drive.thr)&&drive.gear<ratios.length)shift(drive.gear+1);else if(st.rpm<spec.redline*(.24+.2*drive.thr)&&drive.gear>1)shift(drive.gear-1)}
 }
 const TINT=[.02,.04,.08,.9,.1];
 function driveScene(){if(!driveR.gl)return;const b=dBatch;b.reset();const k=$('vehicleType').value,x=drive.x,f=Math.floor(dd/8),off=dd-f*8,hash=n=>Math.abs(Math.sin(n*12.9898)*43758.5453)%1;
@@ -1459,8 +1473,8 @@ function calc(){const v=id=>Number($(id).value)||0;
 
 /* ---------- tabs ---------- */
 function openTab(t){const was=tab;tab=t;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));document.querySelectorAll('.tabpage').forEach(p=>p.classList.toggle('active',p.id==='page-'+t));
- if(t==='drive'){driveSetup();if(!running()){startEngine()}}else if(was==='drive'){drive.gear=0;drive.brake=0;set({drive:null})}
- if(t==='h2')h2Open();if(t==='dyno'){if(dynoStale)runDyno();else drawDyno()}if(t==='tune')drawSpark();if(t==='pv')drawPV()}
+ if(t==='drive'){driveSetup()}else if(was==='drive'){drive.gear=0;drive.brake=0;set({drive:null})}
+ if(t==='h2')h2Open();if(t==='dyno'){if(dynoStale)runDyno();else drawDyno()}if(t==='tune')drawSpark();if(t==='pv')drawPV();const page=$('page-'+t);if(page)requestAnimationFrame(()=>page.scrollIntoView({behavior:'smooth',block:'start'}))}
 
 /* ---------- rendering loop ---------- */
 const renderer=new Renderer($('engineCanvas'));const driveR=new Renderer($('driveCanvas'));
@@ -1535,9 +1549,13 @@ $('runDyno').onclick=runDyno;$('saveDyno').onclick=()=>{if(!dynoData.length)retu
 {const c=$('sparkCanvas');c.onpointerdown=c.onpointermove=sparkDrag;c.onpointerup=c.onpointercancel=()=>c._i=undefined}
 $('sparkReset').onclick=()=>{spec.spark=defaultSpark(spec);send({cfg:coreSpec(spec)});dynoStale=true;drawSpark()};
 $('pvLog').onclick=()=>{pvLog=!pvLog;$('pvLog').textContent='LOG SCALE: '+(pvLog?'ON':'OFF');drawPV()};
-$('vehicleType').onchange=$('gearCount').onchange=()=>{drive.gear=0;driveSetup()};$('driveStart').onclick=()=>startEngine();$('driveStop').onclick=()=>stopEngine();$('driveStart').onclick=()=>startEngine();$('driveStop').onclick=()=>stopEngine();
+function changeVehicle(){const v=$('vehicleType').value;drive.gear=0;flight.speed=0;flight.altitude=0;flight.vertical=0;flight.pitch=0;flight.bank=0;
+ if(v==='jet'&&spec.layout!=='jet')loadEngine({name:'Twin-turbofan regional jet demonstrator',layout:'jet',fuel:'kerosene',thrust:78000,sfc:2.65e-5,opr:20,fadec:true,redline:16500});
+ else if(v==='plane'&&(spec.layout==='jet'||spec.cylinders>4||!['inline','boxer'].includes(spec.layout)||spec.fuel!=='avgas'))loadEngine({name:'AvGas flat-four aircraft engine',layout:'boxer',cylinders:4,fuel:'avgas',aspiration:'na',bore:105,stroke:100,compression:8.5,redline:2900,bank:180,rod:165,flywheel:.65,ve:.92,cam:25});
+ else if(!isAircraft()&&spec.layout==='jet')loadEngine({name:'Compact road I4 2.0L',layout:'inline',cylinders:4,fuel:'gasoline',bore:86,stroke:86,compression:10.5,redline:6800,bank:0,rod:146,flywheel:.18,ve:1,cam:48});driveSetup()}
+$('vehicleType').onchange=changeVehicle;$('gearCount').onchange=()=>{drive.gear=0;driveSetup()};$('driveStart').onclick=()=>startEngine();$('driveStop').onclick=()=>stopEngine();
 $('autoGear').onclick=()=>{drive.auto=!drive.auto;$('autoGear').textContent='AUTO: '+(drive.auto?'ON':'OFF')};
-$('resetDrive').onclick=()=>{dd=0;drive.gear=0;drive.x=0;flight.speed=0;flight.altitude=0;flight.pitch=0;flight.bank=0;flight.vertical=0;$('driveThrottle').value=0;$('brake').value=0;send({call:'clearLoad'});if(!isAircraft())sendDrive();driveSetup();paintGear()};
+$('resetDrive').onclick=()=>{dd=0;drive.gear=0;drive.x=0;flight.speed=0;flight.altitude=0;flight.pitch=0;flight.bank=0;flight.vertical=0;$('driveThrottle').value=0;$('brake').value=0;send({call:'clearLoad'});driveSetup();paintGear()};
 $('clearLog').onclick=()=>$('eventLog').textContent='';
 document.querySelectorAll('[data-fault]').forEach(b=>b.onclick=()=>{const f=b.dataset.fault,fl={...ctl.faults};
  if(f==='clear'){set({faults:{},amb:22,fuelOn:true});$('amb').value=22;labels();send({call:'warm',arg:85});log('Faults cleared.','ok');return}
